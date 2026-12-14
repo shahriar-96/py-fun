@@ -32,8 +32,11 @@ class Recursion:
         3. Invoke `sum(r)` recursively on the remaining list.
         4. Combine the result for the sub-problem with the first number `n1`: `return n1 + sum(r)`.
         """
-        # your code
-        return 0
+        if not _numbers:
+            return 0
+        n1 = _numbers[0]
+        r = _numbers[1:]
+        return n1 + self.sum(r)
 
 
     def fib(self, _n) -> int:
@@ -42,8 +45,9 @@ class Recursion:
         - input: n=8
         - output: 21
         """
-        # your code
-        return 0
+        if _n <= 1:
+            return _n
+        return self.fib(_n - 1) + self.fib(_n - 2)
 
 
     def fib_memo(self, _n, memo=None) -> int:
@@ -52,8 +56,18 @@ class Recursion:
         - input: n=8
         - output: 21
         """
-        # your code
-        return 0
+        if memo is None:
+            memo = {}
+
+        if _n <= 0:
+            return 0
+        if _n == 1:
+            return 1
+        if _n in memo:
+            return memo[_n]
+
+        memo[_n] = self.fib_memo(_n - 1, memo) + self.fib_memo(_n - 2, memo)
+        return memo[_n]
 
 
     def fib_gen(self, _n):
@@ -65,8 +79,15 @@ class Recursion:
         .. code-block:: ([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16],
         .. code-block::  [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610, 987])
         """
-        # your code
-        yield ([], [])
+        indices = list(range(_n + 1))
+        values = []
+        a, b = 0, 1
+
+        for _ in indices:
+            values.append(a)
+            a, b = b, a + b
+
+        yield (indices, values)
 
 
     def perm(self, _numbers) -> list:
@@ -75,8 +96,16 @@ class Recursion:
         - input: [1, 2, 3]
         - output: [[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]]
         """
-        # your code
-        return []
+        if len(_numbers) == 0:
+            return [[]]
+
+        result = []
+        for i, num in enumerate(_numbers):
+            rest = _numbers[:i] + _numbers[i + 1 :]
+            for p in self.perm(rest):
+                result.append([num] + p)
+
+        return result
 
 
     def pset(self, _numbers) -> list:
@@ -85,24 +114,34 @@ class Recursion:
         - input: [1, 2, 3]
         - output: powerset, [[], [1], [2], [1, 2], [3], [1, 3], [2, 3], [1, 2, 3]]
         """
-        # your code
-        return []
+        if len(_numbers) == 0:
+            return [[]]
+
+        rest_subsets = self.pset(_numbers[1:])
+        with_first = [[_numbers[0]] + subset for subset in rest_subsets]
+        return rest_subsets + with_first
 
 
     def find(self, _numbers, match_func) -> list:
         """
         Return list of elements n for which match_func(n) evaluates True.
         """
-        # your code
-        return []
+        if not _numbers:
+            return []
+
+        head = [_numbers[0]] if match_func(_numbers[0]) else []
+        return head + self.find(_numbers[1:], match_func)
 
 
     def find_adjacent(self, pair, _numbers, _i=0) -> list:
         """
         Return list of indexes of adjacent numbers in _numbers.
         """
-        # your code
-        return []
+        if _i >= len(_numbers) - 1:
+            return []
+
+        matches = [_i] if tuple(_numbers[_i : _i + 2]) == tuple(pair) else []
+        return matches + self.find_adjacent(pair, _numbers, _i + 1)
 
 
     def find_pairs(self, n, _numbers) -> list:
@@ -110,8 +149,20 @@ class Recursion:
         Return list of pairs from _numbers that add to n,
         any pair, any order, no duplicates.
         """
-        # your code
-        return []
+        if len(_numbers) < 2:
+            return []
+
+        first = _numbers[0]
+        rest = _numbers[1:]
+        pairs = []
+        seen = set()
+
+        for x in rest:
+            if first + x == n and x not in seen:
+                seen.add(x)
+                pairs.append((first, x))
+
+        return pairs + self.find_pairs(n, rest)
 
 
     def find_all_sums(self, n, _numbers) -> list:
@@ -119,5 +170,33 @@ class Recursion:
         Return all combinations of numbers in _numbers that add to n,
         (any pair, any order, no duplicates).
         """
-        # your code
-        return []
+        results = []
+        seen = set()
+        m = len(_numbers)
+
+        suffix_pos = [0] * (m + 1)
+        suffix_neg = [0] * (m + 1)
+        for i in range(m - 1, -1, -1):
+            val = _numbers[i]
+            suffix_pos[i] = suffix_pos[i + 1] + (val if val > 0 else 0)
+            suffix_neg[i] = suffix_neg[i + 1] + (val if val < 0 else 0)
+
+        def backtrack(index, current, remaining):
+            if remaining == 0 and len(current) > 0:
+                key = tuple(sorted(current))
+                if key not in seen:
+                    seen.add(key)
+                    results.append(list(current))
+            if index >= m:
+                return
+            if remaining > suffix_pos[index] or remaining < suffix_neg[index]:
+                return
+
+            current.append(_numbers[index])
+            backtrack(index + 1, current, remaining - _numbers[index])
+            current.pop()
+
+            backtrack(index + 1, current, remaining)
+
+        backtrack(0, [], n)
+        return results

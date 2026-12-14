@@ -1,0 +1,20 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace
+collecting ... collected 12 items
+
+tests/recursion/test_recursion.py::TestRecursion::test_a_sum_numbers PASSED
+tests/recursion/test_recursion.py::TestRecursion::test_b_fib PASSED
+tests/recursion/test_recursion.py::TestRecursion::test_b_fib_gen PASSED
+tests/recursion/test_recursion.py::TestRecursion::test_b_fib_memo PASSED
+tests/recursion/test_recursion.py::TestRecursion::test_c_perm PASSED
+tests/recursion/test_recursion.py::TestRecursion::test_d_pset PASSED
+tests/recursion/test_recursion.py::TestRecursion::test_e_find_matches PASSED
+tests/recursion/test_recursion.py::TestRecursion::test_f_find_adjacent PASSED
+tests/recursion/test_recursion.py::TestRecursion::test_g_find_pairs PASSED
+tests/recursion/test_recursion.py::TestRecursion::test_h_find_all_sums PASSED
+tests/recursion/test_recursion.py::TestRecursion::test_h_find_all_sums_XL PASSED
+tests/recursion/test_recursion.py::TestRecursion::test_h_find_all_sums_XXL PASSED
+
+============================== 12 passed in 0.92s ==============================
